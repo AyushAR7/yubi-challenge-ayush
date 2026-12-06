@@ -2,9 +2,9 @@
 
 **Submission Header:** Problem 2 – Illiquid Asset Valuation & Uncertainty Calibration  
 **Candidate Name:** Ayush Pandey  
-**Institution & Roll Identifier:** VIT Bhopal University| 23BCE10987  
-**GitHub Repository Link:** https://github.com/AyushAR7/yubi-challenge-ayush 
-**Target Commit Hash:** <FROZEN_COMMIT_SHA>
+**Institution & Roll Identifier:** VIT Bhopal University | 23BCE10987  
+**GitHub Repository Link:** https://github.com/AyushAR7/yubi-challenge-ayush  
+**Target Commit Hash:** 4cd4d29ee33ab13020d0ccd9910b32b67d520212
 
 ## 1. Problem Definition
 Illiquid fixed-income instruments trade infrequently, creating stale quotes and heteroscedastic pricing noise that increases as trading activity drops. Point estimates alone mislead risk desks unless accompanied by mathematically calibrated uncertainty intervals capturing interest-rate structure, market-level spread moves, and liquidity risk.
