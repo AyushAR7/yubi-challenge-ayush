@@ -1,0 +1,645 @@
+{
+  "environment": {
+    "python_version": "3.11.15",
+    "platform": "Windows-10-10.0.26200-SP0",
+    "cpu_count": 20,
+    "seed": 42,
+    "row_counts": {
+      "train": 30000,
+      "calibration": 10000,
+      "test": 10000,
+      "stress": 5000,
+      "heavy_tail": 5000,
+      "unseen_issues": 5000
+    }
+  },
+  "conformal_diagnostics": {
+    "global_q_hat_90_bps": 3.165876554517416,
+    "mondrian_bucket_edges_days": [
+      1.0,
+      3.0,
+      7.0,
+      15.0,
+      180.0
+    ],
+    "mondrian_bucket_q_hats_90_bps": {
+      "0": 3.7407615768878832,
+      "1": 3.7867600501457,
+      "2": 2.235189398549775,
+      "3": 2.7308692478412997
+    },
+    "mondrian_bucket_counts": {
+      "0": 2801,
+      "1": 2366,
+      "2": 2507,
+      "3": 2326
+    },
+    "mondrian_fallback_used": {
+      "0": false,
+      "1": false,
+      "2": false,
+      "3": false
+    }
+  },
+  "test": {
+    "n_rows": 10000,
+    "baselines": {
+      "last_trade": {
+        "mae_price": 1.189496210889525,
+        "rmse_price": 2.0004890713483405
+      },
+      "matrix_pricing": {
+        "mae_price": 1.834199307885592,
+        "rmse_price": 2.4940902350660688,
+        "mae_spread_bps": 34.40055453689092
+      },
+      "plain_price_xgb_90": {
+        "mae_price": 1.1865986723264264,
+        "rmse_price": 1.7144291211164322,
+        "coverage": 0.8405,
+        "mean_width_price": 5.876120090484619,
+        "winkler_score": 7.956248984817546
+      }
+    },
+    "ablations_90": {
+      "uncalibrated_spread_xgb": {
+        "mae_price": 0.9223468315024593,
+        "rmse_price": 1.350420866507032,
+        "coverage": 0.8709,
+        "mean_width_price": 3.812910009508789,
+        "winkler_score": 5.277298572614225,
+        "mae_spread_bps": 17.642808941368035,
+        "mean_width_bps": 73.05615155718846
+      },
+      "global_cqr": {
+        "mae_price": 0.9223468315024593,
+        "rmse_price": 1.350420866507032,
+        "coverage": 0.905,
+        "mean_width_price": 4.145628137699273,
+        "winkler_score": 5.223953005206483,
+        "mae_spread_bps": 17.642808941368035,
+        "mean_width_bps": 79.38790466622329
+      },
+      "mondrian_cqr": {
+        "mae_price": 0.9223468315024593,
+        "rmse_price": 1.350420866507032,
+        "coverage": 0.9052,
+        "mean_width_price": 4.14235026201917,
+        "winkler_score": 5.225865608586716,
+        "mae_spread_bps": 17.642808941368035,
+        "mean_width_bps": 79.32900745145987
+      },
+      "rolling_recent_mondrian_cqr": {
+        "mae_price": 0.9223468315024593,
+        "rmse_price": 1.350420866507032,
+        "coverage": 0.9068,
+        "mean_width_price": 4.149282641953117,
+        "winkler_score": 5.231187334023198,
+        "mae_spread_bps": 17.642808941368035,
+        "mean_width_bps": 79.46639465684859
+      }
+    },
+    "calibration_curve": {
+      "80": {
+        "uncalibrated": 0.7704,
+        "global_cqr": 0.8097,
+        "mondrian_cqr": 0.8105
+      },
+      "90": {
+        "uncalibrated": 0.8709,
+        "global_cqr": 0.905,
+        "mondrian_cqr": 0.9052
+      },
+      "95": {
+        "uncalibrated": 0.9322,
+        "global_cqr": 0.947,
+        "mondrian_cqr": 0.9484
+      }
+    },
+    "stratified_mondrian_90": {
+      "by_liquidity_bucket": {
+        "Q1 (Most Liquid)": {
+          "count": 2818,
+          "coverage": 0.9088005677785663,
+          "mean_width_price": 3.49710645930062,
+          "mean_width_bps": 66.43362301229234,
+          "winkler_score": 4.446885018573707
+        },
+        "Q2": {
+          "count": 2339,
+          "coverage": 0.9123557075673364,
+          "mean_width_price": 3.765519743435251,
+          "mean_width_bps": 72.66440919572895,
+          "winkler_score": 4.703369480662537
+        },
+        "Q3": {
+          "count": 2542,
+          "coverage": 0.8977183320220299,
+          "mean_width_price": 4.121824548870401,
+          "mean_width_bps": 78.17566978743454,
+          "winkler_score": 5.26028388766194
+        },
+        "Q4 (Least Liquid)": {
+          "count": 2301,
+          "coverage": 0.9017818339852238,
+          "mean_width_price": 5.3382998412685545,
+          "mean_width_bps": 103.17058633528487,
+          "winkler_score": 6.6729731620252615
+        }
+      },
+      "by_rating": {
+        "AAA": {
+          "count": 1001,
+          "coverage": 0.9010989010989011,
+          "mean_width_price": 3.5554128621143235,
+          "mae_spread_bps": 16.153708798776147
+        },
+        "AA": {
+          "count": 2154,
+          "coverage": 0.9122562674094707,
+          "mean_width_price": 3.642921587248338,
+          "mae_spread_bps": 16.464390002806418
+        },
+        "A": {
+          "count": 2804,
+          "coverage": 0.9054921540656206,
+          "mean_width_price": 3.89756043591007,
+          "mae_spread_bps": 18.22141886330699
+        },
+        "BBB": {
+          "count": 2502,
+          "coverage": 0.9016786570743405,
+          "mean_width_price": 4.491753819473598,
+          "mae_spread_bps": 20.439833089993062
+        },
+        "BB": {
+          "count": 1081,
+          "coverage": 0.9121184088806661,
+          "mean_width_price": 5.047724410757915,
+          "mae_spread_bps": 24.22288402966709
+        },
+        "B": {
+          "count": 458,
+          "coverage": 0.8820960698689956,
+          "mean_width_price": 5.226994846371736,
+          "mae_spread_bps": 31.114210300234465
+        }
+      },
+      "by_maturity_bucket": {
+        "0-3y": {
+          "count": 1740,
+          "coverage": 0.9172413793103448,
+          "mean_width_price": 1.320676006070025
+        },
+        "3-7y": {
+          "count": 2770,
+          "coverage": 0.903971119133574,
+          "mean_width_price": 3.1539228826930903
+        },
+        "7-15y": {
+          "count": 5103,
+          "coverage": 0.9045659416029787,
+          "mean_width_price": 5.437165513040088
+        },
+        "15y+": {
+          "count": 387,
+          "coverage": 0.8682170542635659,
+          "mean_width_price": 6.830243854073447
+        }
+      }
+    },
+    "stratified_global_90": {
+      "by_liquidity_bucket": {
+        "Q1 (Most Liquid)": {
+          "count": 2818,
+          "coverage": 0.904542228530873,
+          "mean_width_price": 3.4362754315310404,
+          "mean_width_bps": 65.28385296755143,
+          "winkler_score": 4.446404154643012
+        },
+        "Q2": {
+          "count": 2339,
+          "coverage": 0.9055151774262505,
+          "mean_width_price": 3.70096320660671,
+          "mean_width_bps": 71.42264220447238,
+          "winkler_score": 4.699760685893822
+        },
+        "Q3": {
+          "count": 2542,
+          "coverage": 0.90558615263572,
+          "mean_width_price": 4.220438886364459,
+          "mean_width_bps": 80.03704409936982,
+          "winkler_score": 5.256988214705634
+        },
+        "Q4 (Least Liquid)": {
+          "count": 2301,
+          "coverage": 0.9043893959148196,
+          "mean_width_price": 5.383723868555717,
+          "mean_width_bps": 104.0406009486371,
+          "winkler_score": 6.672559260405672
+        }
+      },
+      "by_rating": {
+        "AAA": {
+          "count": 1001,
+          "coverage": 0.9010989010989011,
+          "mean_width_price": 3.549558639681962,
+          "mae_spread_bps": 16.153708798776147
+        },
+        "AA": {
+          "count": 2154,
+          "coverage": 0.9127205199628597,
+          "mean_width_price": 3.639670642665714,
+          "mae_spread_bps": 16.464390002806418
+        },
+        "A": {
+          "count": 2804,
+          "coverage": 0.9037089871611983,
+          "mean_width_price": 3.899662512223601,
+          "mae_spread_bps": 18.22141886330699
+        },
+        "BBB": {
+          "count": 2502,
+          "coverage": 0.9016786570743405,
+          "mean_width_price": 4.498158511564641,
+          "mae_spread_bps": 20.439833089993062
+        },
+        "BB": {
+          "count": 1081,
+          "coverage": 0.913968547641073,
+          "mean_width_price": 5.061393554815723,
+          "mae_spread_bps": 24.22288402966709
+        },
+        "B": {
+          "count": 458,
+          "coverage": 0.8820960698689956,
+          "mean_width_price": 5.246528169003548,
+          "mae_spread_bps": 31.114210300234465
+        }
+      },
+      "by_maturity_bucket": {
+        "0-3y": {
+          "count": 1740,
+          "coverage": 0.9172413793103448,
+          "mean_width_price": 1.3202984444880839
+        },
+        "3-7y": {
+          "count": 2770,
+          "coverage": 0.9043321299638989,
+          "mean_width_price": 3.1551536282115102
+        },
+        "7-15y": {
+          "count": 5103,
+          "coverage": 0.9041740152851264,
+          "mean_width_price": 5.44291716804495
+        },
+        "15y+": {
+          "count": 387,
+          "coverage": 0.8656330749354005,
+          "mean_width_price": 6.831990245230475
+        }
+      }
+    },
+    "stratified_uncal_90": {
+      "by_liquidity_bucket": {
+        "Q1 (Most Liquid)": {
+          "count": 2818,
+          "coverage": 0.8616039744499645,
+          "mean_width_price": 3.101297510677124,
+          "mean_width_bps": 58.952099858516604,
+          "winkler_score": 4.520382157693192
+        },
+        "Q2": {
+          "count": 2339,
+          "coverage": 0.8627618640444634,
+          "mean_width_price": 3.3718083107170056,
+          "mean_width_bps": 65.09088909543755,
+          "winkler_score": 4.75623376267561
+        },
+        "Q3": {
+          "count": 2542,
+          "coverage": 0.8804091266719118,
+          "mean_width_price": 3.8849992587057036,
+          "mean_width_bps": 73.70529099033499,
+          "winkler_score": 5.298614608372937
+        },
+        "Q4 (Least Liquid)": {
+          "count": 2301,
+          "coverage": 0.8800521512385919,
+          "mean_width_price": 5.05315773820199,
+          "mean_width_bps": 97.70884783960227,
+          "winkler_score": 6.71040404188639
+        }
+      },
+      "by_rating": {
+        "AAA": {
+          "count": 1001,
+          "coverage": 0.8581418581418582,
+          "mean_width_price": 3.188239828571609,
+          "mae_spread_bps": 16.153708798776147
+        },
+        "AA": {
+          "count": 2154,
+          "coverage": 0.8792943361188487,
+          "mean_width_price": 3.311787846309344,
+          "mae_spread_bps": 16.464390002806418
+        },
+        "A": {
+          "count": 2804,
+          "coverage": 0.8651925820256776,
+          "mean_width_price": 3.5687103227099137,
+          "mae_spread_bps": 18.22141886330699
+        },
+        "BBB": {
+          "count": 2502,
+          "coverage": 0.8717026378896883,
+          "mean_width_price": 4.160726716348582,
+          "mae_spread_bps": 20.439833089993062
+        },
+        "BB": {
+          "count": 1081,
+          "coverage": 0.8880666049953746,
+          "mean_width_price": 4.739197892091907,
+          "mae_spread_bps": 24.22288402966709
+        },
+        "B": {
+          "count": 458,
+          "coverage": 0.8493449781659389,
+          "mean_width_price": 4.943681430574841,
+          "mae_spread_bps": 31.114210300234465
+        }
+      },
+      "by_maturity_bucket": {
+        "0-3y": {
+          "count": 1740,
+          "coverage": 0.8850574712643678,
+          "mean_width_price": 1.2117405013516616
+        },
+        "3-7y": {
+          "count": 2770,
+          "coverage": 0.867870036101083,
+          "mean_width_price": 2.897457850682479
+        },
+        "7-15y": {
+          "count": 5103,
+          "coverage": 0.8706643151087595,
+          "mean_width_price": 5.007640803620518
+        },
+        "15y+": {
+          "count": 387,
+          "coverage": 0.8320413436692506,
+          "mean_width_price": 6.306776112325645
+        }
+      }
+    }
+  },
+  "stress": {
+    "n_rows": 5000,
+    "baselines": {
+      "last_trade": {
+        "mae_price": 3.5600563089016513,
+        "rmse_price": 6.799686447082493
+      },
+      "matrix_pricing": {
+        "mae_price": 5.113216885460959,
+        "rmse_price": 5.981918457246716,
+        "mae_spread_bps": 121.32246902824146
+      },
+      "plain_price_xgb_90": {
+        "mae_price": 9.47172417825571,
+        "rmse_price": 10.489603785352394,
+        "coverage": 0.0658,
+        "mean_width_price": 7.437001705169678,
+        "winkler_score": 145.1069967596116
+      }
+    },
+    "ablations_90": {
+      "uncalibrated_spread_xgb": {
+        "mae_price": 2.346773748548793,
+        "rmse_price": 3.1292363371203087,
+        "coverage": 0.5286,
+        "mean_width_price": 4.015919255504373,
+        "winkler_score": 20.153268592189928,
+        "mae_spread_bps": 56.25807520671055,
+        "mean_width_bps": 95.30093977072556
+      },
+      "global_cqr": {
+        "mae_price": 2.346773748548793,
+        "rmse_price": 3.1292363371203087,
+        "coverage": 0.5598,
+        "mean_width_price": 4.2877712800627705,
+        "winkler_score": 19.200391749203394,
+        "mae_spread_bps": 56.25807520671055,
+        "mean_width_bps": 101.6326928797604
+      },
+      "mondrian_cqr": {
+        "mae_price": 2.346773748548793,
+        "rmse_price": 3.1292363371203087,
+        "coverage": 0.5608,
+        "mean_width_price": 4.287028169492551,
+        "winkler_score": 19.2054059692175,
+        "mae_spread_bps": 56.25807520671055,
+        "mean_width_bps": 101.60133865153054
+      },
+      "rolling_recent_mondrian_cqr": {
+        "mae_price": 2.346773748548793,
+        "rmse_price": 3.1292363371203087,
+        "coverage": 0.5602,
+        "mean_width_price": 4.295807407565595,
+        "winkler_score": 19.175633324065224,
+        "mae_spread_bps": 56.25807520671055,
+        "mean_width_bps": 101.79508430985493
+      }
+    },
+    "calibration_curve": {
+      "80": {
+        "uncalibrated": 0.3858,
+        "global_cqr": 0.411,
+        "mondrian_cqr": 0.4114
+      },
+      "90": {
+        "uncalibrated": 0.5286,
+        "global_cqr": 0.5598,
+        "mondrian_cqr": 0.5608
+      },
+      "95": {
+        "uncalibrated": 0.6498,
+        "global_cqr": 0.6678,
+        "mondrian_cqr": 0.668
+      }
+    },
+    "online_rolling_mondrian_90": {
+      "mae_price": 2.346773748548793,
+      "rmse_price": 3.1292363371203087,
+      "coverage": 0.9058,
+      "mean_width_price": 9.064251671159779,
+      "winkler_score": 11.507538186192201
+    }
+  },
+  "heavy_tail": {
+    "n_rows": 5000,
+    "baselines": {
+      "last_trade": {
+        "mae_price": 1.2115839372180452,
+        "rmse_price": 2.0590999641054215
+      },
+      "matrix_pricing": {
+        "mae_price": 1.914443488050811,
+        "rmse_price": 2.5936674982162784,
+        "mae_spread_bps": 36.375937558532726
+      },
+      "plain_price_xgb_90": {
+        "mae_price": 1.227719854068209,
+        "rmse_price": 1.8343765574944222,
+        "coverage": 0.8316,
+        "mean_width_price": 5.833676338195801,
+        "winkler_score": 8.282614858157109
+      }
+    },
+    "ablations_90": {
+      "uncalibrated_spread_xgb": {
+        "mae_price": 0.9192510069138854,
+        "rmse_price": 1.4072791667047404,
+        "coverage": 0.8768,
+        "mean_width_price": 3.790935418065945,
+        "winkler_score": 5.4906075420811185,
+        "mae_spread_bps": 17.748754225180456,
+        "mean_width_bps": 72.90474579270449
+      },
+      "global_cqr": {
+        "mae_price": 0.9192510069138854,
+        "rmse_price": 1.4072791667047404,
+        "coverage": 0.9076,
+        "mean_width_price": 4.126023146931824,
+        "winkler_score": 5.469203301143757,
+        "mae_spread_bps": 17.748754225180456,
+        "mean_width_bps": 79.23649890173932
+      },
+      "mondrian_cqr": {
+        "mae_price": 0.9192510069138854,
+        "rmse_price": 1.4072791667047404,
+        "coverage": 0.908,
+        "mean_width_price": 4.122503202006136,
+        "winkler_score": 5.472570262934438,
+        "mae_spread_bps": 17.748754225180456,
+        "mean_width_bps": 79.16006454240056
+      },
+      "rolling_recent_mondrian_cqr": {
+        "mae_price": 0.9192510069138854,
+        "rmse_price": 1.4072791667047404,
+        "coverage": 0.9082,
+        "mean_width_price": 4.129320708886908,
+        "winkler_score": 5.476399078398374,
+        "mae_spread_bps": 17.748754225180456,
+        "mean_width_bps": 79.28520466799922
+      }
+    },
+    "calibration_curve": {
+      "80": {
+        "uncalibrated": 0.7826,
+        "global_cqr": 0.8214,
+        "mondrian_cqr": 0.8216
+      },
+      "90": {
+        "uncalibrated": 0.8768,
+        "global_cqr": 0.9076,
+        "mondrian_cqr": 0.908
+      },
+      "95": {
+        "uncalibrated": 0.9314,
+        "global_cqr": 0.9458,
+        "mondrian_cqr": 0.9468
+      }
+    }
+  },
+  "unseen_issues": {
+    "n_rows": 5000,
+    "baselines": {
+      "last_trade": {
+        "mae_price": 1.1517513472890324,
+        "rmse_price": 3.3035312235303165
+      },
+      "matrix_pricing": {
+        "mae_price": 1.8624755010873235,
+        "rmse_price": 2.553455257805242,
+        "mae_spread_bps": 34.28103251373316
+      },
+      "plain_price_xgb_90": {
+        "mae_price": 1.5235773632459002,
+        "rmse_price": 2.145039710376832,
+        "coverage": 0.7356,
+        "mean_width_price": 6.473846435546875,
+        "winkler_score": 11.13975531840405
+      }
+    },
+    "ablations_90": {
+      "uncalibrated_spread_xgb": {
+        "mae_price": 0.8250131547636731,
+        "rmse_price": 1.2103878445413452,
+        "coverage": 0.8636,
+        "mean_width_price": 3.0883123228685356,
+        "winkler_score": 4.708327807878209,
+        "mae_spread_bps": 15.317858555583474,
+        "mean_width_bps": 58.70165483015261
+      },
+      "global_cqr": {
+        "mae_price": 0.8250131547636731,
+        "rmse_price": 1.2103878445413452,
+        "coverage": 0.9032,
+        "mean_width_price": 3.4293450207876313,
+        "winkler_score": 4.63996460356686,
+        "mae_spread_bps": 15.317858555583474,
+        "mean_width_bps": 65.03340793918746
+      },
+      "mondrian_cqr": {
+        "mae_price": 0.8250131547636731,
+        "rmse_price": 1.2103878445413452,
+        "coverage": 0.9076,
+        "mean_width_price": 3.4831236187768124,
+        "winkler_score": 4.643974819300819,
+        "mae_spread_bps": 15.317858555583474,
+        "mean_width_bps": 66.01533271313494
+      },
+      "rolling_recent_mondrian_cqr": {
+        "mae_price": 0.8250131547636731,
+        "rmse_price": 1.2103878445413452,
+        "coverage": 0.9064,
+        "mean_width_price": 3.4727825383266486,
+        "winkler_score": 4.637593529081696,
+        "mae_spread_bps": 15.317858555583474,
+        "mean_width_bps": 65.82926020378835
+      }
+    },
+    "calibration_curve": {
+      "80": {
+        "uncalibrated": 0.7612,
+        "global_cqr": 0.8066,
+        "mondrian_cqr": 0.8096
+      },
+      "90": {
+        "uncalibrated": 0.8636,
+        "global_cqr": 0.9032,
+        "mondrian_cqr": 0.9076
+      },
+      "95": {
+        "uncalibrated": 0.9284,
+        "global_cqr": 0.9442,
+        "mondrian_cqr": 0.9448
+      }
+    }
+  },
+  "performance": {
+    "feature_build_s": 3.908,
+    "train_s": 9.579,
+    "calibration_s": 0.112,
+    "eval_s": 3.344,
+    "total_eval_pipeline_s": 17.365,
+    "single_bond_latency_ms": {
+      "p50": 1.168,
+      "p95": 1.746,
+      "p99": 1.966
+    },
+    "batch_throughput_bonds_per_sec": 61471.7,
+    "total_make_run_s": 21.781
+  }
+}

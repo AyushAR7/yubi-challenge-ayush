@@ -1,0 +1,8 @@
+.venv/
+.git/
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+data/*.parquet
+reports/*.png

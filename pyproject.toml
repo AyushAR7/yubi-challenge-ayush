@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "yubi-val"
+version = "0.1.0"
+description = "Illiquid fixed-income asset valuation and Mondrian CQR uncertainty calibration."
+requires-python = ">=3.11"
+dependencies = [
+    "numpy==2.4.6",
+    "pandas==3.1.2",
+    "scipy==1.17.1",
+    "scikit-learn==1.9.1",
+    "xgboost==3.2.0",
+    "matplotlib==3.11.2",
+    "pyarrow==26.0.1",
+]
+
+[project.optional-dependencies]
+dev = ["pytest==9.2.0"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]

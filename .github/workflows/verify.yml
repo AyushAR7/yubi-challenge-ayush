@@ -1,0 +1,22 @@
+name: Verify Docker & Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  docker-verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build Docker image
+        run: docker build -t yubi .
+
+      - name: Run unit & invariant tests inside container
+        run: docker run --rm yubi make test
+
+      - name: Run full end-to-end pipeline inside container
+        run: docker run --rm yubi
