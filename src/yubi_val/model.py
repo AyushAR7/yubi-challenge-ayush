@@ -66,7 +66,7 @@ class SpreadQuantileModel:
                 tree_method="hist",
                 early_stopping_rounds=25,
                 random_state=self.seed,
-                n_jobs=-1,
+                n_jobs=1,
             )
             reg.fit(
                 X_tr,
@@ -231,7 +231,7 @@ class PlainPriceXGBBaseline:
                 tree_method="hist",
                 early_stopping_rounds=25,
                 random_state=self.seed,
-                n_jobs=-1,
+                n_jobs=1,
             )
             reg.fit(X_tr, y_tr, eval_set=[(X_val, y_val)], verbose=False)
             self.models[q] = reg

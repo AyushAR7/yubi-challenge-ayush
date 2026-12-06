@@ -18,5 +18,6 @@ jobs:
       - name: Run unit & invariant tests inside container
         run: docker run --rm yubi make test
 
-      - name: Run full end-to-end pipeline inside container
-        run: docker run --rm yubi
+      - name: Run full end-to-end pipeline inside container and print metrics.json
+        run: |
+          docker run --rm yubi sh -c "make run && echo '===METRICS_JSON_BEGIN===' && cat reports/metrics.json && echo '===METRICS_JSON_END==='"

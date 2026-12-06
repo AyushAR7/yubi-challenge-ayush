@@ -23,7 +23,7 @@ Via one command (`make run`), the pipeline runs five deterministic stages:
 CLI-only (`yubi_val.cli run --seed 42 --n 50000`), emitting a summary table, `reports/metrics.json`, and three diagnostic plots (`calibration_curve.png`, `coverage_by_liquidity.png`, `width_vs_liquidity.png`).
 
 ## 4. System Architecture & Technical Approach
-- **Curve & Pricing (`curve.py`, `pricing.py`):** Continuous Nelson-Siegel zero curve $z(t)$ with $t \to 0$ Taylor stabilization; clean price subtracts documented uniform-period accrued interest from $P_{\text{dirty}}(s) = \sum_i CF_i \exp(-(z(t_i)+s)t_i)$. Vectorized 2D NumPy pricing achieves `61k+ bonds/s` (`< 1e-11` Brent parity); single-bond inference uses `booster.inplace_predict` (`1.17 ms` p50).
+- **Curve & Pricing (`curve.py`, `pricing.py`):** Continuous Nelson-Siegel zero curve $z(t)$ with $t \to 0$ Taylor stabilization; clean price subtracts documented uniform-period accrued interest from $P_{\text{dirty}}(s) = \sum_i CF_i \exp(-(z(t_i)+s)t_i)$. Vectorized 2D NumPy pricing achieves `46k+ bonds/s` (`< 1e-11` Brent parity); single-bond inference uses `booster.inplace_predict` (`0.78 ms` p50).
 - **Spread Inference & Mondrian CQR (`model.py`, `conformal.py`):** XGBoost (`reg:quantileerror`, `tree_method="hist"`) fits mixed tabular features with chronological early stopping and row-wise sorting. On residuals $E_i = \max(\hat{q}_{\text{lo}} - y_i, y_i - \hat{q}_{\text{hi}})$, Mondrian CQR computes $\lceil(n_b+1)(1-\alpha)\rceil/n_b$ quantiles per `days_since_last_trade` quartile (global fallback when $n_b < 100$). Monotonic inversion maps $[s_{\text{lo}}, s_{\text{hi}}]$ to $[P(s_{\text{hi}}), P(s_{\text{lo}})]$.
 
 ## 5. Invariants, Concurrency & Edge Conditions
@@ -39,20 +39,20 @@ Verified via 15 automated tests in `tests/`:
 
 **Standard Test (90% target):**
 - Last-Trade: MAE `$1.189`, RMSE `$2.000` | Matrix Pricing: MAE `$1.834`, RMSE `$2.494`
-- Plain Price XGB: MAE `$1.187`, RMSE `$1.714`, Cov `84.05%`, Width `$5.876`, Winkler `7.956`
-- Uncalibrated Spread XGB: MAE `$0.922`, RMSE `$1.350`, Cov `87.09%`, Width `$3.813`, Winkler `5.277`
-- Global Split CQR: MAE `$0.922`, Cov `90.50%`, Width `$4.146`, Winkler `5.224`
-- **Mondrian CQR (Ours):** MAE `$0.922`, Cov **`90.52%`**, Width `$4.142`, Winkler `5.226`; 80%/95% calibration: `81.05%` / `94.84%`. Liquidity buckets: Q1 `90.88%` (`$3.497`, `66.4 bps`), Q2 `91.24%` (`$3.766`, `72.7 bps`), Q3 `89.77%` (`$4.122`, `78.2 bps`), Q4 `90.18%` (`$5.338`, `103.2 bps`).
+- Plain Price XGB: MAE `$1.194`, RMSE `$1.705`, Cov `83.21%`, Width `$5.740`, Winkler `7.868`
+- Uncalibrated Spread XGB: MAE `$0.923`, RMSE `$1.359`, Cov `87.23%`, Width `$3.860`, Winkler `5.324`
+- Global Split CQR: MAE `$0.923`, Cov `91.18%`, Width `$4.268`, Winkler `5.280`
+- **Mondrian CQR (Ours):** MAE `$0.923`, Cov **`91.11%`**, Width `$4.256`, Winkler `5.283`; 80%/95% calibration: `81.29%` / `94.31%`. Liquidity buckets: Q1 `90.99%` (`$3.590`, `68.0 bps`), Q2 `92.65%` (`$3.936`, `75.9 bps`), Q3 `90.01%` (`$4.178`, `79.2 bps`), Q4 `90.92%` (`$5.483`, `105.9 bps`).
 
 **Generalization (Unseen ISINs, Stress & Heavy-Tail):**
-- **Unseen ISINs (250 new bonds):** Plain Price XGB MAE `$1.524` (`73.56%` cov); **Mondrian CQR MAE `$0.825`, Cov `90.76%`** (`80.96%`/`94.48%` at 80/95%).
-- **Rate/Spread Stress (`+150 bps` rate, `+80/+200 bps` spread):** Plain Price XGB collapses (`MAE $9.472`, `Cov 6.58%`); Residual-anchored Spread XGB limits MAE to **`$2.347`**, and causal rolling Mondrian + ACI restores **`90.58%`** coverage (vs `56.08%` static).
-- **Student-$t(3)$:** Mondrian CQR `90.80%` vs `87.68%` uncalibrated.
+- **Unseen ISINs (250 new bonds):** Plain Price XGB MAE `$1.490` (`75.76%` cov); **Mondrian CQR MAE `$0.830`, Cov `91.10%`** (`81.28%`/`94.10%` at 80/95%).
+- **Rate/Spread Stress (`+150 bps` rate, `+80/+200 bps` spread):** Plain Price XGB collapses (`MAE $9.594`, `Cov 6.62%`); Residual-anchored Spread XGB limits MAE to **`$2.405`**, and causal rolling Mondrian + ACI restores **`90.58%`** coverage (vs `57.70%` static).
+- **Student-$t(3)$:** Mondrian CQR `91.40%` vs `87.58%` uncalibrated.
 
-**Runtime:** `make run` `21.78s`; single-bond `p50=1.17ms`, `p95=1.75ms`, `p99=1.97ms`; batch `61,472 bonds/s`.
+**Runtime:** `make run` `27.29s`; single-bond `p50=0.78ms`, `p95=1.01ms`, `p99=1.15ms`; batch `46,257 bonds/s`.
 
 ## 7. Trade-Off Analysis & Scalability Limits
-Using causal $k$-NN residual anchoring and `inplace_predict` yields sub-2ms inference (`feature_build=3.91s`, `train=9.58s`). At 10x scale (500k rows), the daily $k$-NN linear scan bottlenecks; remediation uses partitioned HNSW/FAISS indices, multi-quantile XGBoost, and a streaming ring buffer for ACI recalibration (assuming delayed print arrival in sparse markets).
+Using causal $k$-NN residual anchoring, deterministic `n_jobs=1` histogram trees, and `inplace_predict` yields sub-1ms inference (`feature_build=3.85s`, `train=14.43s`). At 10x scale (500k rows), the daily $k$-NN linear scan bottlenecks; remediation uses partitioned HNSW/FAISS indices, multi-quantile XGBoost, and a streaming ring buffer for ACI recalibration (assuming delayed print arrival in sparse markets).
 
 ## 8. AI Assistance Audit Log
 - **Tools used:** Antigravity (Google DeepMind coding assistant, Gemini 4 Hydrogen).
